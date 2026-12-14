@@ -1,8 +1,9 @@
 // src/app/sitemap.ts
 import { MetadataRoute } from 'next';
+import { siteUrl } from '@/lib/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://kawazu-7mnv.onrender.com').replace(/\/$/, '');
+  const baseUrl = siteUrl();
 
   return [
     {
