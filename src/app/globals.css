@@ -91,6 +91,7 @@ button svg, a svg { flex-shrink: 0; }
 .reader-state p { color: var(--muted); font-size: .8125rem; max-width: 24em; }
 .loading-mark { width: 2px; height: 42px; background: var(--accent); transform-origin: bottom; animation: breathe 2s ease-in-out infinite; }
 .loading-label { color: var(--muted); font-family: var(--font-editorial); font-size: .875rem; }
+.reader-state .loading-note { margin: 0; font-size: .75rem; line-height: 1.9; animation: dialog-in 400ms ease-out both; }
 .reader-controls { margin: 10px 82px 0 122px; }
 .reader-feedback { display: flex; align-items: center; justify-content: flex-end; gap: 6px; height: 32px; color: var(--muted); font-size: .6875rem; }
 .feedback-mark { color: var(--accent); }
@@ -257,7 +258,7 @@ button svg, a svg { flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) {
   .reader-scroll[data-active="true"] .writing-character { animation: none; opacity: 1; }
   .loading-mark, .spinner { animation: none; }
-  .app-dialog[open] { animation: none; }
+  .app-dialog[open], .reader-state .loading-note { animation: none; }
   .reader-edge[data-phase="save"] .edge-line::before, .choice-save[data-intent="true"] svg { animation: none; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; }
 }

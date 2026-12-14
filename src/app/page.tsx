@@ -24,7 +24,7 @@ const WritingText = memo(function WritingText({ content }: { content: string }) 
 export default function Home() {
   const { queuedBooks, setQueuedBooks, likedBooks, favoriteBooks, placeOnShelf, isHydrated } = useBooks();
   const { font, textSize } = useDisplay();
-  const { isFetching, error, refill } = useNovelQueue();
+  const { isFetching, isSlow, error, refill } = useNovelQueue();
   const [lastChoice, setLastChoice] = useState<{ book: Book; saved: boolean; previousShelf: Shelf | null } | null>(null);
   const [message, setMessage] = useState('');
   const [phase, setPhase] = useState<'rest' | 'skip' | 'save'>('rest');
@@ -184,7 +184,8 @@ export default function Home() {
               {isFetching ? <LoaderCircle className="spinner" size={17} /> : <RotateCcw size={17} />}
               {isFetching ? '探しています' : 'もう一度探す'}
             </button>
-          </div> : <div className="reader-state" role="status"><span className="loading-mark" aria-hidden="true" /><span className="loading-label">一篇を探しています</span></div>}
+          </div> : <div className="reader-state" role="status"><span className="loading-mark" aria-hidden="true" /><span className="loading-label">一篇を探しています</span>
+            {isSlow && <p className="loading-note">書庫を開けるのに、少し時間がかかっています。<br />このままお待ちください。</p>}</div>}
         </div>
       </section>
       <aside className="reader-edge" data-phase={phase} aria-label="本文のスクロール">

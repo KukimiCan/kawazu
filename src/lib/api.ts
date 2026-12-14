@@ -4,12 +4,25 @@ const API_BASE_PATH = (process.env.NEXT_PUBLIC_AOZORA_API_BASE_PATH ?? '/api/aoz
 const REQUEST_TIMEOUT_MS = 12000;
 let batchSupported = true;
 
-class ApiError extends Error {
+const MAX_RETRY_AFTER_MS = 30000;
+
+export class ApiError extends Error {
   readonly status: number;
-  constructor(status: number) {
+  /** How long the server asked us to wait (Retry-After), if it said so. */
+  readonly retryAfterMs: number | null;
+  constructor(status: number, retryAfterMs: number | null = null) {
     super(`作品の取得に失敗しました (${status})`);
     this.status = status;
+    this.retryAfterMs = retryAfterMs;
   }
+}
+
+export function parseRetryAfter(value: string | null, now = Date.now()): number | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  const ms = /^\d+$/.test(trimmed) ? Number(trimmed) * 1000 : Date.parse(trimmed) - now;
+  if (!Number.isFinite(ms)) return null;
+  return Math.min(MAX_RETRY_AFTER_MS, Math.max(0, ms));
 }
 
 async function request(path: string, signal: AbortSignal): Promise<unknown> {
@@ -20,7 +33,7 @@ async function request(path: string, signal: AbortSignal): Promise<unknown> {
   const timer = setTimeout(abort, REQUEST_TIMEOUT_MS);
   try {
     const response = await fetch(`${API_BASE_PATH}${path}`, { signal: controller.signal, cache: 'no-store' });
-    if (!response.ok) throw new ApiError(response.status);
+    if (!response.ok) throw new ApiError(response.status, parseRetryAfter(response.headers.get('retry-after')));
     return await response.json();
   } finally {
     clearTimeout(timer);

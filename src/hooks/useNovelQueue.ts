@@ -4,10 +4,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useBooks } from '@/contexts/BookContext';
 import { fetchNovel, fetchNovels } from '@/lib/api';
 import type { Book } from '@/lib/books';
+import { fillQueue } from '@/lib/queue';
 
 const MINIMUM_QUEUE_SIZE = 2;
 const REFILL_BATCH_SIZE = 4;
-const REFILL_ATTEMPTS = 3;
+/** Say that the first work is taking longer than usual after this long. */
+const SLOW_NOTICE_MS = 6000;
 
 function waitForRetry(signal: AbortSignal, delayMs: number): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -33,6 +35,7 @@ export function useNovelQueue() {
   const { queuedBooks, setQueuedBooks, likedBooks, favoriteBooks, isHydrated } = useBooks();
   const [isFetching, setIsFetching] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isSlow, setIsSlow] = useState(false);
   const pending = useRef<AbortController | null>(null);
   const known = useRef(new Set<string>());
   const queue = useRef(queuedBooks);
@@ -51,7 +54,7 @@ export function useNovelQueue() {
     setIsFetching(true);
     setError(null);
     const append = (books: Book[]) => {
-      if (controller.signal.aborted) return 0;
+      if (controller.signal.aborted) return;
       const fresh = books.filter((book) => {
         if (known.current.has(book.id)) return false;
         known.current.add(book.id);
@@ -61,27 +64,19 @@ export function useNovelQueue() {
         queue.current = [...queue.current, ...fresh];
         setQueuedBooks((previous) => [...previous, ...fresh]);
       }
-      return fresh.length;
     };
-    let sawRequestFailure = false;
+    const slowNotice = queue.current.length === 0
+      ? window.setTimeout(() => setIsSlow(true), SLOW_NOTICE_MS) : undefined;
     try {
-      for (let attempt = 0; attempt < REFILL_ATTEMPTS && queue.current.length < MINIMUM_QUEUE_SIZE; attempt++) {
-        try {
-          append(await fetchNovels(REFILL_BATCH_SIZE, controller.signal));
-        } catch {
-          // A warm single-item cache can still answer when a batch request hits
-          // a cold serverless instance. Try one item before backing off.
-          try {
-            append([await fetchNovel(controller.signal)]);
-          } catch {
-            sawRequestFailure = true;
-          }
-        }
-
-        if (queue.current.length < MINIMUM_QUEUE_SIZE && attempt < REFILL_ATTEMPTS - 1) {
-          await waitForRetry(controller.signal, 300 * (attempt + 1));
-        }
-      }
+      const { sawRequestFailure } = await fillQueue({
+        minimumSize: MINIMUM_QUEUE_SIZE,
+        batchSize: REFILL_BATCH_SIZE,
+        size: () => queue.current.length,
+        append,
+        fetchBatch: (count) => fetchNovels(count, controller.signal),
+        fetchOne: () => fetchNovel(controller.signal),
+        wait: (ms) => waitForRetry(controller.signal, ms),
+      });
       if (queue.current.length === 0 && !controller.signal.aborted) {
         setError(sawRequestFailure
           ? '作品を読み込めませんでした。少し待ってから、もう一度お試しください。'
@@ -92,6 +87,8 @@ export function useNovelQueue() {
         setError('作品を読み込めませんでした。少し待ってから、もう一度お試しください。');
       }
     } finally {
+      window.clearTimeout(slowNotice);
+      setIsSlow(false);
       if (pending.current === controller) {
         pending.current = null;
         setIsFetching(false);
@@ -103,5 +100,5 @@ export function useNovelQueue() {
     if (isHydrated && queuedBooks.length < 2 && !error) void refill();
   }, [isHydrated, queuedBooks.length, error, refill]);
 
-  return { isFetching, error, refill };
+  return { isFetching, isSlow, error, refill };
 }
