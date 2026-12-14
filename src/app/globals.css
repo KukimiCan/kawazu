@@ -261,8 +261,8 @@ button svg, a svg { flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) {
   .reader-scroll[data-active="true"] .writing-character { animation: none; opacity: 1; }
   .loading-mark, .spinner { animation: none; }
-  .reader-feedback[data-intro] { animation: none; }
   .app-dialog[open] { animation: none; }
   .reader-edge[data-phase="save"] .edge-line::before, .choice-save[data-intent="true"] svg { animation: none; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; }
+  .reader-feedback[data-intro] { animation: none; }
 }
