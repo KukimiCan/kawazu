@@ -4,6 +4,7 @@ import Dialog from './Dialog';
 
 export default function HelpModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   return <Dialog open={isOpen} onClose={onClose} title="kawazu の使い方">
+    <p className="help-lead">青空文庫の作品の冒頭を、題名と作者を伏せて一篇ずつ読みます。気になった作品に栞をはさむと、「思い出す」で題名と作者が分かります。</p>
     <dl className="help-list">
       <div><dt>次の作品へ</dt><dd>左へスワイプ、または「次の一篇」を選びます。</dd></div>
       <div><dt>栞をはさむ</dt><dd>右へスワイプ、または「栞をはさむ」を選ぶと作品を保存します。</dd></div>

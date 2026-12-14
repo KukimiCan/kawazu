@@ -94,6 +94,8 @@ button svg, a svg { flex-shrink: 0; }
 .reader-controls { margin: 10px 82px 0 122px; }
 .reader-feedback { display: flex; align-items: center; justify-content: flex-end; gap: 6px; height: 32px; color: var(--muted); font-size: .6875rem; }
 .feedback-mark { color: var(--accent); }
+.reader-feedback[data-intro] { justify-content: flex-start; gap: 10px; color: #4f564d; animation: dialog-in 600ms 400ms ease-out both; }
+.intro-mark { width: 14px; height: 1px; background: var(--accent); flex-shrink: 0; }
 .choice-buttons { display: grid; grid-template-columns: 1fr 44px 1fr; align-items: center; gap: 20px; border-top: 1px solid var(--line); padding-top: 24px; }
 .choice-skip, .choice-save { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; padding: 12px 16px; border-radius: 3px; font-size: .875rem; transition: color 180ms, background-color 180ms, border-color 180ms; }
 .choice-skip { border: 1px solid var(--line); color: var(--foreground); background: transparent; }
@@ -156,6 +158,7 @@ button svg, a svg { flex-shrink: 0; }
 .app-dialog::backdrop { background: rgb(20 28 18 / .28); }
 .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
 .dialog-heading h2 { font-family: var(--font-editorial); font-size: 1.5rem; font-weight: 400; }
+.help-lead { margin: 0 0 24px; font-family: var(--font-editorial); font-size: .9375rem; line-height: 1.9; }
 .help-list { display: grid; gap: 18px; }
 .help-list dt { font-weight: 500; margin-bottom: 4px; }
 .help-list dd, .muted { font-size: .8125rem; color: var(--muted); line-height: 1.9; }
@@ -209,9 +212,9 @@ button svg, a svg { flex-shrink: 0; }
 }
 @media (max-width: 540px) {
   .site-header { padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
-  .header-inner { height: 76px; grid-template-columns: 1fr auto 44px; gap: 12px; }
+  .header-inner { height: 76px; grid-template-columns: 1fr auto auto; gap: 12px; }
   .wordmark { font-size: 1.5rem; min-height: auto; }
-  .brand-seal, .help-button, .nav-count { display: none; }
+  .brand-seal, .nav-count { display: none; }
   .main-links { gap: 18px; }
   .main-links > a { font-size: .75rem; }
   .header-tools .icon-button { width: 44px; }
@@ -252,12 +255,13 @@ button svg, a svg { flex-shrink: 0; }
   .wordmark { font-size: 1.375rem; }
   .encounter { padding-inline: 16px; }
   .choice-buttons { gap: 6px; grid-template-columns: 1fr 40px 1fr; }
+  .header-tools .icon-button { width: 40px; }
   .choice-save, .choice-skip { gap: 6px; font-size: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reader-scroll[data-active="true"] .writing-character { animation: none; opacity: 1; }
   .loading-mark, .spinner { animation: none; }
-  .app-dialog[open] { animation: none; }
+  .app-dialog[open], .reader-feedback[data-intro] { animation: none; }
   .reader-edge[data-phase="save"] .edge-line::before, .choice-save[data-intent="true"] svg { animation: none; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; }
 }
