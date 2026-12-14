@@ -13,7 +13,10 @@ function isInteractiveTarget(target: EventTarget | null) {
 }
 
 const WritingText = memo(function WritingText({ content }: { content: string }) {
-  return <p className="reading-text reader-copy" aria-label={content}>
+  // The full text is read once by assistive technology; the per-character
+  // animation is hidden from it. aria-label is not allowed on a paragraph.
+  return <p className="reading-text reader-copy">
+    <span className="sr-only">{content}</span>
     {Array.from(content).map((character, index) => character === '\n'
       ? <br key={index} aria-hidden="true" />
       : <span key={index} aria-hidden="true" className="writing-character"
@@ -173,7 +176,7 @@ export default function Home() {
           {activeBook ? queuedBooks.slice(0, 2).map((book, index) => <motion.div key={book.id}
             ref={index === 0 ? scrollRef : undefined} className="reader-scroll" tabIndex={index === 0 ? 0 : -1}
             data-active={index === 0} aria-hidden={index !== 0} inert={index !== 0}
-            aria-label="冒頭文。上下にスクロールできます"
+            role="region" aria-label="冒頭文。上下にスクロールできます"
             style={index === 0 ? { x, y, rotate: rotation, opacity, maskImage, height: excerptHeight } : { opacity: 0, height: excerptHeight }}
             onScroll={index === 0 ? (event) => { const el = event.currentTarget; setCanScroll(el.scrollTop + el.clientHeight < el.scrollHeight - 2); } : undefined}>
             <WritingText content={book.content} />
