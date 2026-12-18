@@ -27,5 +27,9 @@
     "eslint-config-next": "15.5.29",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "resolutions": {
+    "cross-spawn": "^7.1.2",
+    "postcss": "^8.5.35"
   }
 }
