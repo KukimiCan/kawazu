@@ -32,6 +32,9 @@ export default function Home() {
   const [canScroll, setCanScroll] = useState(false);
   const [excerptHeight, setExcerptHeight] = useState<number>();
   const activeBook = queuedBooks[0] ?? null;
+  // First visit: nothing saved and nothing chosen yet. Explain the one rule
+  // of the room in the empty feedback line, without new saved state.
+  const showIntro = Boolean(activeBook) && isHydrated && !lastChoice && likedBooks.length + favoriteBooks.length === 0;
   const choiceLock = useRef(false);
   const mounted = useRef(true);
   const roomRef = useRef<HTMLDivElement>(null);
@@ -195,7 +198,9 @@ export default function Home() {
       </aside>
     </motion.div>
     <div className="reader-controls">
-      <div className="reader-feedback" role="status" aria-live="polite">{message && <><span className="feedback-mark" aria-hidden="true">{lastChoice?.saved ? <Check size={13} /> : null}</span>{message}</>}</div>
+      <div className="reader-feedback" role="status" aria-live="polite" data-intro={showIntro || undefined}>{message
+        ? <><span className="feedback-mark" aria-hidden="true">{lastChoice?.saved ? <Check size={13} /> : null}</span>{message}</>
+        : showIntro && <><span className="intro-mark" aria-hidden="true" />題名は伏せてあります。栞をはさむと分かります。</>}</div>
       <div className="choice-buttons" data-busy={phase !== 'rest'}>
         <button type="button" className="choice-skip" data-intent={intent === 'left' || phase === 'skip'} onClick={() => void choose(false)} disabled={!activeBook || phase !== 'rest'}><ArrowLeft size={19} strokeWidth={1.5} /><span>次の一篇</span></button>
         <button type="button" className="icon-button undo-button" title="ひとつ戻る" aria-label="ひとつ戻る" onClick={undo} disabled={!lastChoice || phase !== 'rest'}><RotateCcw size={17} strokeWidth={1.5} /></button>
