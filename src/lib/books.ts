@@ -89,8 +89,11 @@ export function searchBooks(books: Book[], query: string): Book[] {
   });
 }
 
+/** A thumb's comfortable horizontal travel; shorter drags never choose a work. */
+export const SWIPE_DISTANCE = 56;
+
 export function swipeDirection(dx: number, dy: number): 'left' | 'right' | null {
-  return Math.abs(dx) >= 80 && Math.abs(dx) > Math.abs(dy) * 1.5
+  return Math.abs(dx) >= SWIPE_DISTANCE && Math.abs(dx) > Math.abs(dy) * 1.5
     ? dx > 0 ? 'right' : 'left'
     : null;
 }
