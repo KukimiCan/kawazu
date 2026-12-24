@@ -1,5 +1,5 @@
 // src/app/layout.tsx
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { BookProvider } from "@/contexts/BookContext";
 import { DisplayProvider } from "@/contexts/DisplayContext";
@@ -7,6 +7,9 @@ import Header from "@/components/Header";
 import { SITE_DESCRIPTION, siteUrl } from "@/lib/site";
 
 const TITLE = "kawazu — 題名を伏せて、冒頭から出会う";
+
+// viewport-fit=cover lets the env(safe-area-inset-*) paddings take effect on notched phones.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
