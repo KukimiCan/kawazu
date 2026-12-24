@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform, type PanInfo } from 'motion/react';
-import { ArrowDown, ArrowLeft, Bookmark, Check, LoaderCircle, RotateCcw } from 'lucide-react';
+import { ArrowDown, ArrowLeft, Bookmark, LoaderCircle, RotateCcw } from 'lucide-react';
 import { useBooks } from '@/contexts/BookContext';
 import { useDisplay } from '@/contexts/DisplayContext';
 import { useNovelQueue } from '@/hooks/useNovelQueue';
@@ -170,9 +170,8 @@ export default function Home() {
   };
 
   return <div className="encounter">
-    <div className="encounter-meta"><span>青空文庫</span><span>一篇のはじまり</span></div>
+    <h1 className="sr-only">出会う</h1>
     <motion.div className="reader-layout" onPan={onPan} onPanEnd={onPanEnd}>
-      <aside className="reader-margin"><span className="section-index" aria-hidden="true">01</span><h1>出会う</h1></aside>
       <section className="reader-stage" data-phase={phase} aria-label="作品の冒頭"
         aria-busy={!activeBook && (isFetching || !isHydrated)}>
         <div className="reader-room" ref={roomRef}>
@@ -201,15 +200,15 @@ export default function Home() {
       </aside>
     </motion.div>
     <div className="reader-controls">
-      <div className="reader-feedback" role="status" aria-live="polite" data-intro={showIntro || undefined}>{message
-        ? <><span className="feedback-mark" aria-hidden="true">{lastChoice?.saved ? <Check size={13} /> : null}</span>{message}</>
-        : showIntro && <><span className="intro-mark" aria-hidden="true" />題名は伏せてあります。栞をはさむと分かります。</>}</div>
+      {/* The motion already shows what a choice did; the words are for screen readers only. */}
+      <div className="reader-feedback" role="status" aria-live="polite">{message
+        ? <span className="sr-only">{message}</span>
+        : showIntro && <span className="reader-intro">題名は伏せてあります。栞をはさむと分かります。</span>}</div>
       <div className="choice-buttons" data-busy={phase !== 'rest'}>
         <button type="button" className="choice-skip" data-intent={intent === 'left' || phase === 'skip'} onClick={() => void choose(false)} disabled={!activeBook || phase !== 'rest'}><ArrowLeft size={19} strokeWidth={1.5} /><span>次の一篇</span></button>
         <button type="button" className="icon-button undo-button" title="ひとつ戻る" aria-label="ひとつ戻る" onClick={undo} disabled={!lastChoice || phase !== 'rest'}><RotateCcw size={17} strokeWidth={1.5} /></button>
         <button type="button" className="choice-save" data-intent={intent === 'right' || phase === 'save'} onClick={() => void choose(true)} disabled={!activeBook || phase !== 'rest'}><Bookmark size={18} strokeWidth={1.5} /><span>栞をはさむ</span></button>
       </div>
     </div>
-    <footer className="encounter-footer"><span>kawazu</span><a href="https://www.aozora.gr.jp/" target="_blank" rel="noopener noreferrer">青空文庫より</a></footer>
   </div>;
 }
