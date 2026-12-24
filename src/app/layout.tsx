@@ -4,10 +4,24 @@ import "./globals.css";
 import { BookProvider } from "@/contexts/BookContext";
 import { DisplayProvider } from "@/contexts/DisplayContext";
 import Header from "@/components/Header";
+import { SITE_DESCRIPTION, siteUrl } from "@/lib/site";
+
+const TITLE = "kawazu — 題名を伏せて、冒頭から出会う";
 
 export const metadata: Metadata = {
-  title: "kawazu",
-  description: "先入観から離れて、新しい作品と出会うための読書アプリ。",
+  metadataBase: new URL(siteUrl()),
+  title: { default: TITLE, template: "%s | kawazu" },
+  description: SITE_DESCRIPTION,
+  applicationName: "kawazu",
+  openGraph: {
+    type: "website",
+    locale: "ja_JP",
+    siteName: "kawazu",
+    title: TITLE,
+    description: SITE_DESCRIPTION,
+    url: "/",
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: SITE_DESCRIPTION },
 };
 
 export default function RootLayout({
