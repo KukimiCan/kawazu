@@ -1,9 +1,14 @@
+/** Start and length in characters of `content`, and the reading. */
+export type Ruby = [start: number, length: number, reading: string];
+
 export interface Book {
   id: string;
   name: string;
   author: string;
   content: string;
   url: string;
+  /** Absent for works from the older API or saved before readings were kept. */
+  ruby?: Ruby[];
 }
 
 export type Shelf = 'liked' | 'favorites';
@@ -36,6 +41,11 @@ export function writeLibrary(storage: Pick<Storage, 'setItem'>, library: Library
   storage.setItem(LIBRARY_KEY, JSON.stringify(library));
 }
 
+function isRuby(value: unknown): value is Ruby {
+  return Array.isArray(value) && value.length === 3 && Number.isInteger(value[0]) && value[0] >= 0 &&
+    Number.isInteger(value[1]) && value[1] > 0 && typeof value[2] === 'string' && value[2] !== '';
+}
+
 // Old saved records used url + title + author as their ID. A canonical URL
 // also identifies those records when an author name or title is corrected.
 export function normalizeBook(value: unknown): Book | null {
@@ -54,7 +64,8 @@ export function normalizeBook(value: unknown): Book | null {
     url.hash = '';
     url.search = '';
     return { id: url.href, url: url.href, name: record.name.trim(),
-      author: record.author.trim(), content: record.content };
+      author: record.author.trim(), content: record.content,
+      ...(Array.isArray(record.ruby) && { ruby: record.ruby.filter(isRuby) }) };
   } catch {
     return null;
   }

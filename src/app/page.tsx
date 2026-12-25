@@ -1,8 +1,9 @@
 'use client';
 
-import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform, type PanInfo } from 'motion/react';
 import { ArrowLeft, ArrowRight, Bookmark, LoaderCircle, RotateCcw } from 'lucide-react';
+import { Passage } from '@/components/Passage';
 import { useBooks } from '@/contexts/BookContext';
 import { useDisplay } from '@/contexts/DisplayContext';
 import { useNovelQueue } from '@/hooks/useNovelQueue';
@@ -12,24 +13,12 @@ import { swipeDirection, type Book, type Shelf } from '@/lib/books';
 const ACTIVE_SCROLLER = '.reader-scroll[data-active="true"]';
 /** Set after the first choice, so the swipe guide belongs to the first visit only. */
 const GUIDE_KEY = 'kawazuGuideSeen';
-/** How long "戻る" stays in sight. Ctrl+Z and Tab reach it at any time. */
+/** "戻る" stays until reading starts, or this long when the work fits the screen. Ctrl+Z and Tab reach it at any time. */
 const UNDO_VISIBLE_MS = 6000;
 
 function isInteractiveTarget(target: EventTarget | null) {
   return target instanceof Element && Boolean(target.closest('button, a, input, textarea, select, [contenteditable], dialog'));
 }
-
-const WritingText = memo(function WritingText({ content }: { content: string }) {
-  // The full text is read once by assistive technology; the per-character
-  // animation is hidden from it. aria-label is not allowed on a paragraph.
-  return <p className="reading-text reader-copy">
-    <span className="sr-only">{content}</span>
-    {Array.from(content).map((character, index) => character === '\n'
-      ? <br key={index} aria-hidden="true" />
-      : <span key={index} aria-hidden="true" className="writing-character"
-        style={{ '--writing-delay': String(index * 12) + 'ms' } as CSSProperties}>{character}</span>)}
-  </p>;
-});
 
 export default function Home() {
   const { queuedBooks, setQueuedBooks, likedBooks, favoriteBooks, placeOnShelf, isHydrated } = useBooks();
@@ -89,9 +78,16 @@ export default function Home() {
   useEffect(() => {
     if (!lastChoice) return;
     setUndoVisible(true);
-    const timeout = window.setTimeout(() => setUndoVisible(false), UNDO_VISIBLE_MS);
-    return () => window.clearTimeout(timeout);
-  }, [lastChoice]);
+    const scroller = roomRef.current?.querySelector<HTMLElement>(ACTIVE_SCROLLER);
+    if (!scroller) return;
+    const hide = () => setUndoVisible(false);
+    if (scroller.scrollHeight <= scroller.clientHeight) {
+      const timeout = window.setTimeout(hide, UNDO_VISIBLE_MS);
+      return () => window.clearTimeout(timeout);
+    }
+    scroller.addEventListener('scroll', hide, { once: true, passive: true });
+    return () => scroller.removeEventListener('scroll', hide);
+  }, [lastChoice, activeBook?.id]);
 
   useLayoutEffect(() => {
     const room = roomRef.current;
@@ -100,12 +96,21 @@ export default function Home() {
     let cancelled = false;
     const measure = () => {
       if (cancelled) return;
-      const text = scroller.querySelector('.reading-text');
-      if (!text) return;
-      const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
-      // Keep half a line visible at the lower edge at every font and viewport size.
-      const lines = Math.max(1, Math.floor(room.clientHeight / lineHeight - 0.5));
-      setExcerptHeight((lines + 0.5) * lineHeight);
+      const text = scroller.querySelector<HTMLElement>('.reading-text');
+      const end = scroller.querySelector<HTMLElement>('.excerpt-end');
+      if (!text || !end) return;
+      const available = room.clientHeight;
+      let height = available;
+      if (end.offsetTop + end.offsetHeight > available) {
+        const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+        // Keep half a line visible at the lower edge at every font and viewport size.
+        for (const paragraph of text.querySelectorAll<HTMLElement>('.passage-paragraph')) {
+          const lines = Math.min(Math.round(paragraph.offsetHeight / lineHeight), Math.floor((available - paragraph.offsetTop) / lineHeight + 0.5));
+          if (lines < 1) break;
+          height = paragraph.offsetTop + (lines - 0.5) * lineHeight;
+        }
+      }
+      setExcerptHeight(height);
     };
     const observer = new ResizeObserver(measure);
     observer.observe(room);
@@ -131,8 +136,13 @@ export default function Home() {
     setPhase(save ? 'save' : 'skip');
     setIntent(null);
     animations.current.forEach((animation) => animation.stop());
-    const duration = reducedMotion ? 0 : save ? 1 : 0.9;
-    const destination = reducedMotion ? 0 : save ? Math.max(100, x.get() + 64) : Math.min(-36, x.get() - 28);
+    if (reducedMotion) {
+      // Nothing to animate. A zero-length fade would finish after the reset and leave the next work invisible.
+      commitChoice(activeBook, save);
+      return;
+    }
+    const duration = save ? 1 : 0.9;
+    const destination = save ? Math.max(100, x.get() + 64) : Math.min(-36, x.get() - 28);
     const travel = Math.max(1, Math.abs(destination - x.get()));
     // Match the drag's release speed without a spring rebound or a stop at release.
     const departureEase: [number, number, number, number] = releaseVelocity
@@ -140,10 +150,10 @@ export default function Home() {
       : [0.32, 0, 0.45, 1];
     animations.current = [
       animate(x, destination, { duration, ease: departureEase }),
-      animate(y, save && !reducedMotion ? -12 : 0, { duration, ease: [0.32, 0, 0.45, 1] }),
-      animate(rotation, save && !reducedMotion ? 0.8 : 0, { duration, ease: [0.32, 0, 0.45, 1] }),
+      animate(y, save ? -12 : 0, { duration, ease: [0.32, 0, 0.45, 1] }),
+      animate(rotation, save ? 0.8 : 0, { duration, ease: [0.32, 0, 0.45, 1] }),
       animate(opacity, [1, 1, 0], { duration, times: [0, 0.25, 1], ease: 'easeInOut' }),
-      animate(erase, save || reducedMotion ? 0 : 1, { duration, ease: [0.4, 0, 0.4, 1] }),
+      animate(erase, save ? 0 : 1, { duration, ease: [0.4, 0, 0.4, 1] }),
     ];
     await Promise.all(animations.current);
     if (!mounted.current) return;
@@ -213,7 +223,7 @@ export default function Home() {
           data-active={index === 0} aria-hidden={index !== 0} inert={index !== 0}
           role="region" aria-label="冒頭文。上下にスクロールできます"
           style={index === 0 ? { x, y, rotate: rotation, opacity, maskImage, height: excerptHeight } : { opacity: 0, height: excerptHeight }}>
-          <WritingText content={book.content} />
+          <Passage book={book} writing />
           <span className="excerpt-end" aria-hidden="true">＊</span>
         </motion.div>) : error ? <div className="reader-state" role="alert">
           <h2>少し、ひと呼吸。</h2><p>{error}</p>

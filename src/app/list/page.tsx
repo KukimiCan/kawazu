@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Search, Trash2, X } from 'lucide-react';
+import { Passage } from '@/components/Passage';
 import { useBooks } from '@/contexts/BookContext';
 import { searchBooks, type Book, type Shelf } from '@/lib/books';
 
@@ -45,7 +46,7 @@ export default function ListPage() {
         {query.trim() && <p className="sr-only" role="status">{filtered.length} / {books.length} 作品</p>}
         <div className="book-list">{filtered.map((book) => <details className="book-entry" key={book.id}>
           <summary><h2>{book.name}</h2><p className="book-author">{book.author}</p></summary>
-          <p className="reading-text book-excerpt">{book.content}</p>
+          <Passage book={book} className="book-excerpt" />
           <div className="book-actions"><a href={book.url} target="_blank" rel="noopener noreferrer" className="read-link">本文を読む <ArrowUpRight size={16} strokeWidth={1.5} /><span className="sr-only">（青空文庫を新しいタブで開く）</span></a>
             <button className="text-button" type="button" onClick={() => changeShelf(book, activeTab === 'liked' ? 'favorites' : 'liked')}>{activeTab === 'liked' ? '本棚に移す' : '栞に戻す'}</button>
             <button className="icon-button delete-button" type="button" title="削除" aria-label={`${book.name}を削除`} onClick={() => changeShelf(book, null)}><Trash2 size={16} strokeWidth={1.5} /></button>

@@ -42,7 +42,7 @@ async function request(path: string, signal: AbortSignal): Promise<unknown> {
 }
 
 export async function fetchNovel(signal: AbortSignal): Promise<Book> {
-  const book = normalizeBook(await request('/search?num_chars=500', signal));
+  const book = normalizeBook(await request('/search?num_chars=500&ruby=true', signal));
   if (!book) throw new Error('作品のデータを読み取れませんでした');
   return book;
 }
@@ -50,7 +50,7 @@ export async function fetchNovel(signal: AbortSignal): Promise<Book> {
 export async function fetchNovels(count: number, signal: AbortSignal): Promise<Book[]> {
   if (batchSupported) {
     try {
-      const data = await request(`/search/batch?count=${count}&num_chars=500`, signal);
+      const data = await request(`/search/batch?count=${count}&num_chars=500&ruby=true`, signal);
       if (!Array.isArray(data)) throw new Error('作品のデータを読み取れませんでした');
       const books = data.map(normalizeBook).filter((book): book is Book => book !== null);
       if (!books.length) throw new Error('作品が見つかりませんでした');
