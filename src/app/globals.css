@@ -13,6 +13,7 @@
   --font-body: "Klee One", "Yu Mincho", serif;
   --font-editorial: "Shippori Mincho", "Yu Mincho", serif;
   --reading-size: 1.25rem;
+  --leading: 2.15;
   --header: 72px;
 }
 @theme inline {
@@ -63,7 +64,11 @@ button svg, a svg { flex-shrink: 0; }
 .reader-scroll[data-active="false"] { visibility: hidden; pointer-events: none; }
 .reader-scroll::-webkit-scrollbar { display: none; }
 .reader-scroll:focus-visible { outline-offset: -2px; }
-.reading-text { margin: 0; font-family: var(--font-body); font-size: var(--reading-size); font-weight: 400; line-height: 2.15; white-space: pre-wrap; overflow-wrap: anywhere; line-break: strict; }
+.reading-text { margin: 0; font-family: var(--font-body); font-size: var(--reading-size); font-weight: 400; line-height: var(--leading); white-space: pre-wrap; overflow-wrap: anywhere; line-break: strict; }
+.passage-paragraph { margin: 0; }
+.passage-paragraph[data-gap="paragraph"] { margin-top: calc(var(--leading) * .5em); }
+.passage-paragraph[data-gap="scene"] { margin-top: calc(var(--leading) * 1.5em); }
+.reading-text rt { font-size: .5em; line-height: 1; color: var(--muted); }
 .writing-character { opacity: 0; }
 .reader-scroll[data-active="true"] .writing-character { animation: quiet-writing 360ms ease-out both; animation-delay: var(--writing-delay); }
 .excerpt-end { display: block; margin: 24px auto 32px; text-align: center; color: var(--muted); font-family: var(--font-editorial); font-size: .75rem; }
@@ -82,8 +87,8 @@ button svg, a svg { flex-shrink: 0; }
 .guide-left { grid-area: 1 / 1; justify-self: start; }
 .guide-right { grid-area: 1 / 3; justify-self: end; }
 .swipe-guide svg { color: var(--accent); }
-.guide-left svg { animation: drift-left 2.6s 1s ease-in-out infinite; }
-.guide-right svg { animation: drift-right 2.6s 2.3s ease-in-out infinite; }
+.guide-left svg { animation: drift-left 2.6s 1s ease-in-out 2; }
+.guide-right svg { animation: drift-right 2.6s 2.3s ease-in-out 2; }
 .undo-button { grid-area: 1 / 2; min-width: 64px; min-height: 44px; color: var(--muted); font-size: .8125rem; opacity: 0; pointer-events: none; transition: opacity 500ms, color 180ms; }
 .undo-button[data-visible="true"], .undo-button:focus-visible { opacity: 1; pointer-events: auto; }
 .undo-button:hover { color: var(--foreground); }
@@ -167,8 +172,8 @@ button svg, a svg { flex-shrink: 0; }
   .reader-foot { height: 48px; margin-top: 4px; }
 }
 @media (max-width: 540px) {
+  :root { --leading: 2; }
   .site-header { padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right)); }
-  .reading-text { line-height: 2; }
   .library-page { padding-top: 8px; }
   /* Settings and help open from the bottom, within reach of the thumb. */
   .app-dialog { top: auto; bottom: 0; width: 100%; max-width: 100%; max-height: 85dvh; margin: 0; padding: 20px max(24px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); border-width: 1px 0 0; border-radius: 14px 14px 0 0; }
